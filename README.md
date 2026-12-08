@@ -1,58 +1,124 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ゲームバグ報告・テスター募集ポータル
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. 概要
 
-## About Laravel
+自作ゲームのバグ報告や改善要望を受け付けるWebアプリケーションです。
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+プレイヤーはゲームの不具合や要望を投稿でき、管理者は専用の管理画面から報告内容の確認・管理を行えます。
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 2. 主な機能
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 一般ユーザー向け
+- バグ報告フォーム
+- 報告カテゴリの選択
+- プレイヤー名・タイトル・本文の入力
+- 入力内容のバリデーション
+- 報告送信時の管理者へのメール通知
 
-## Learning Laravel
+### 管理者向け
+- 管理者ログイン・ログアウト
+- 報告一覧の表示
+- 報告件数の集計
+- 未対応・対応済みステータスの管理
+- 報告の削除
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 3. 使用技術
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| 項目 | 技術 |
+|---|---|
+| フレームワーク | Laravel 13 |
+| 言語 | PHP 8.4 |
+| データベース | SQLite |
+| メールテスト | Mailpit |
+| 開発環境 | Windows / Laravel Herd |
+| バージョン管理 | Git / GitHub |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 4. データベース構成
 
-## Agentic Development
+### categories（カテゴリ）
+- id
+- name
+- created_at
+- updated_at
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### reports（報告）
+- id
+- category_id
+- player_name
+- title
+- body
+- status
+- created_at
+- updated_at
+
+categories と reports は1対多のリレーションで関連付けています。
+
+1つのカテゴリに対して複数の報告を登録できます。
+
+## 5. セキュリティ対策
+
+- Bladeの `{{ }}` による出力エスケープ（XSS対策）
+- `@csrf` によるCSRF対策
+- バリデーションによる不正な入力の防止
+- 認証ミドルウェアによる管理画面へのアクセス制限
+- `$fillable` による一括代入可能な項目の制限
+- `.env` などの秘密情報をGit管理対象から除外
+
+## 6. 環境構築・起動方法
+
+### ① リポジトリをクローン
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/User-oic/game-support-portal.git
+cd game-support-portal
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### ② Composerの依存関係をインストール
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### ③ 環境設定ファイルを作成
 
-## Code of Conduct
+```bash
+cp .env.example .env
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### ④ アプリケーションキーを生成
 
-## Security Vulnerabilities
+```bash
+php artisan key:generate
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### ⑤ データベースを準備
 
-## License
+`.env` のデータベース設定をSQLiteにし、SQLiteのデータベースファイルを用意します。
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+その後、以下を実行します。
+
+```bash
+php artisan migrate --seed
+```
+
+### ⑥ 開発サーバーを起動
+
+```bash
+php artisan serve
+```
+
+ブラウザから以下にアクセスします。
+
+```text
+http://127.0.0.1:8000
+```
+
+※ メール通知をテストする場合はMailpitなどのメール受信環境を別途設定してください。
+
+※ 管理者アカウントは開発環境で別途作成してください。
+
+## 7. 開発について
+
+本アプリケーションはLaravelを使用したポートフォリオ制作課題として開発しました。
+
+開発中はAIを活用して実装方法の確認やエラーの原因調査を行い、実際に動作確認をしながら修正・改善を繰り返しました。
